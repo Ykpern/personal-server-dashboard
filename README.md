@@ -8,20 +8,29 @@ The dashboard uses a local service-health model to show how health observations 
 
 The core samples timestamps and availability into a report. The independent uptime timeline sorts samples, attributes each between-sample interval to the preceding state and records closed recovery durations and any open outage.
 
+### Observed availability intervals
+
+The timeline assigns each interval to the previous sample's state and tracks down-to-up transitions separately from the weighted duration.
+
 ```mermaid
 flowchart TD
-    A["Sampled service availability"]
-    B["Build health observations"]
-    C["Integrate uptime intervals"]
-    D["Availability timeline"]
-    A --> B
-    A --> C
-    B --> D
-    C --> D
-    D --> E["CLI or local HTTP response"]
+    A["Time-stamped availability observations"] --> B["Sort by time"]
+    B --> C{"Current observation down?"}
+    C -->|Yes| D{"No outage already open?"}
+    D -->|Yes| E["Record outage start"]
+    D -->|No| F["Keep outage start"]
+    C -->|No| G{"A previous outage open?"}
+    G -->|Yes| H["Append recovery duration and close"]
+    G -->|No| I["Keep available state"]
+    E --> J{"Next sample exists?"}
+    F --> J
+    H --> J
+    I --> J
+    J -->|Yes| K["Add between-sample duration to observed total"]
+    K --> L["Add duration to uptime if current state is available"]
+    L --> C
+    J -->|No| M["Calculate weighted availability and open outage"]
 ```
-
-The two branches use the same input. `uptime_timeline.py` contributes its own findings to the report assembled by `health_report.py`, so the results can be inspected side by side.
 
 ## Getting started
 
