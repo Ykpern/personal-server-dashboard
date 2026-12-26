@@ -1,0 +1,17 @@
+{
+  "start": 0,
+  "samples": [
+    {
+      "time": 2,
+      "available": true
+    },
+    {
+      "time": 5,
+      "available": false
+    },
+    {
+      "time": 10,
+      "available": true
+    }
+  ]
+}
